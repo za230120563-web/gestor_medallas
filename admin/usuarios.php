@@ -4,7 +4,6 @@ session_start();
 
 include '../config/conexion.php';
 include '../includes/header.php';
-require_once '../ia_helper.php';
 
 $rol_actual = $_SESSION['usuario']['rol_id'];
 
@@ -82,46 +81,12 @@ if(!empty($buscar)) {
     <th>Nombre</th>
     <th>Correo</th>
     <th>Rol</th>
-    <th>Estado / Riesgo (IA)</th>
     <th>Acciones</th>
 </tr>
 
 <?php if($usuarios && $usuarios->num_rows > 0){ ?>
     <?php while($u = $usuarios->fetch_assoc()){ ?>
-    <?php
-    $etiqueta_riesgo = "No aplica";
-    $color_badge = "#6c757d";
-
-    if($u['rol_id'] == 3){
-        $id_doc = (int)$u['id'];
-        $q_stats = $conn->query("SELECT 
-            SUM(CASE WHEN estado = 'Aceptado' THEN 1 ELSE 0 END) AS aceptadas,
-            SUM(CASE WHEN estado = 'Rechazado' OR estado = 'Devuelto' THEN 1 ELSE 0 END) AS devueltas
-            FROM evidencias WHERE usuario_id = $id_doc");
-        
-        $stats = $q_stats ? $q_stats->fetch_assoc() : ['aceptadas' => 0, 'devueltas' => 0];
-        $aceptadas = (int)($stats['aceptadas'] ?? 0);
-        $devueltas = (int)($stats['devueltas'] ?? 0);
-        $dias_inactivo = ($aceptadas == 0 && $devueltas == 0) ? 45 : 5;
-
-        $eval = consultar_ia('evaluar_docente', [
-            'aceptadas' => $aceptadas,
-            'devueltas' => $devueltas,
-            'dias'      => $dias_inactivo
-        ]);
-
-        $etiqueta_riesgo = $eval['estado_clasificacion'] ?? 'Sin evaluar';
-
-        if($etiqueta_riesgo === 'Cumplimiento Alto'){
-            $color_badge = "#198754";
-        } elseif($etiqueta_riesgo === 'En Riesgo'){
-            $color_badge = "#d97706";
-        } elseif($etiqueta_riesgo === 'Inactivo'){
-            $color_badge = "#dc3545";
-        }
-    }
-    ?>
-    <tr>
+    <tr id="fila-<?php echo $u['id']; ?>">
         <td><?php echo $u['id']; ?></td>
         <td><?php echo $u['nombre']; ?></td>
         <td><?php echo $u['correo']; ?></td>
@@ -134,14 +99,9 @@ if(!empty($buscar)) {
         ?>
         </td>
         <td>
-            <span style="background: <?php echo $color_badge; ?>; color: #fff; padding: 4px 10px; border-radius: 12px; font-size: 0.85em; font-weight: bold;">
-                <?php echo htmlspecialchars($etiqueta_riesgo); ?>
-            </span>
-        </td>
-        <td>
             <?php if($u['rol_id'] != 1 || $rol_actual == 1){ ?>
-                <a href="eliminar_usuario.php?id=<?php echo $u['id']; ?>" 
-                   onclick="return confirm('¿Estás seguro de que deseas eliminar a <?php echo $u['nombre']; ?>?');" 
+                <a href="#" 
+                   onclick="eliminarUsuario(event, <?php echo $u['id']; ?>, '<?php echo htmlspecialchars($u['nombre'], ENT_QUOTES); ?>');" 
                    style="color: #dc3545; font-weight: bold; text-decoration: none;">
                    🗑️ Eliminar
                 </a>
@@ -151,9 +111,25 @@ if(!empty($buscar)) {
     <?php } ?>
 <?php } else { ?>
     <tr>
-        <td colspan="6" style="text-align: center;">No se encontraron usuarios.</td>
+        <td colspan="5" style="text-align: center;">No se encontraron usuarios.</td>
     </tr>
 <?php } ?>
 </table>
+
+<script>
+function eliminarUsuario(event, id, nombre) {
+    event.preventDefault();
+    if (!confirm('¿Estás seguro de que deseas eliminar a ' + nombre + '?')) return;
+
+    fetch('eliminar_usuario.php?id=' + id + '&ajax=1')
+        .then(r => r.json())
+        .then(data => {
+            if (data.ok) {
+                const fila = document.getElementById('fila-' + id);
+                if (fila) fila.remove();
+            }
+        });
+}
+</script>
 
 <?php include '../includes/footer.php'; ?>

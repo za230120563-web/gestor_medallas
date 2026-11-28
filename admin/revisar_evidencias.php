@@ -45,13 +45,13 @@ $evidencias = $conn->query($sql);
         <td style="padding:15px;">
             <a class="btn" target="_blank" href="../assets/uploads/<?php echo $ev['archivo']; ?>">Ver archivo</a>
         </td>
-        <td style="padding:15px;">
+        <td style="padding:12px;">
             <?php 
             $val_ia = $ev['validacion_ia'] ?? 'Sin analizar';
             $conf_ia = $ev['confianza_ia'] ?? 0;
             $bg_ia = ($val_ia === 'Pre-aprobado IA') ? '#198754' : (($val_ia === 'Formato Dudoso') ? '#d97706' : '#6c757d');
             ?>
-            <span style="background: <?php echo $bg_ia; ?>; color: #fff; padding: 4px 10px; border-radius: 12px; font-size: 0.85em; font-weight: bold;">
+            <span style="display: inline-block; white-space: nowrap; background: <?php echo $bg_ia; ?>; color: #fff; padding: 3px 9px; border-radius: 10px; font-size: 0.78em; font-weight: bold;">
                 <?php echo htmlspecialchars($val_ia); ?> (<?php echo $conf_ia; ?>%)
             </span>
         </td>

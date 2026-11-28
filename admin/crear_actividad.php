@@ -49,7 +49,13 @@ let timer;
 function consultarSugerencia() {
     clearTimeout(timer);
     timer = setTimeout(() => {
-        if (tituloInput.value.trim().length < 4) return;
+        const textoTotal = (tituloInput.value + ' ' + descInput.value).trim();
+        
+        // Si casi no hay texto real (menos de 4 letras), ocultar sugerencia
+        if (textoTotal.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ]/g, '').length < 4) {
+            cajaIA.style.display = 'none';
+            return;
+        }
 
         fetch('../ajax_sugerir_actividad.php', {
             method: 'POST',
@@ -72,7 +78,7 @@ function consultarSugerencia() {
                 }
             }
         });
-    }, 400);
+    }, 250);
 }
 
 tituloInput.addEventListener('input', consultarSugerencia);

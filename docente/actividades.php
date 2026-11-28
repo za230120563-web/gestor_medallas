@@ -13,7 +13,9 @@ a.fecha_limite,
 m.nombre AS medalla
 FROM actividades a
 INNER JOIN medallas m
-ON a.medalla_id = m.id";
+ON a.medalla_id = m.id
+WHERE a.fecha_limite >= CURDATE()
+ORDER BY a.fecha_limite ASC";
 
 $resultado = $conn->query($sql);
 

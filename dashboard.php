@@ -3,7 +3,6 @@
 session_start();
 
 include 'config/conexion.php';
-require_once 'ia_helper.php';
 
 if (!isset($_SESSION['usuario'])) {
     header("Location: login.php");
@@ -16,14 +15,6 @@ $rol_id = $usuario['rol_id'];
 $total_actividades = $conn->query("SELECT * FROM actividades")->num_rows;
 $total_evidencias = $conn->query("SELECT * FROM evidencias")->num_rows;
 $total_medallas = $conn->query("SELECT * FROM medallas_obtenidas")->num_rows;
-
-$semanas_json = '[]';
-$totales_json = '[]';
-if ($rol_id == 1) {
-    $proyeccion = consultar_ia('proyeccion_semestre') ?? [];
-    $semanas_json = json_encode(array_column($proyeccion, 'semana'));
-    $totales_json = json_encode(array_column($proyeccion, 'total'));
-}
 
 ?>
 
@@ -128,32 +119,6 @@ if ($rol_id == 1) {
                 </div>
             <?php } ?>
         </div>
-
-        <?php if($rol_id == 1){ ?>
-            <div style="background:#fff; padding:25px; border-radius:15px; margin-top:25px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
-                <h3 style="color:#1b396a; margin-bottom:15px;">📈 Proyección Semestral de Evidencias (Regresión Polinómica)</h3>
-                <canvas id="graficaPoly" height="85"></canvas>
-            </div>
-
-            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-            <script>
-            new Chart(document.getElementById('graficaPoly'), {
-                type: 'line',
-                data: {
-                    labels: <?php echo $semanas_json; ?>.map(s => 'Semana ' + s),
-                    datasets: [{
-                        label: 'Evidencias acumuladas proyectadas',
-                        data: <?php echo $totales_json; ?>,
-                        borderColor: '#1b396a',
-                        backgroundColor: 'rgba(27, 57, 106, 0.12)',
-                        borderWidth: 3,
-                        tension: 0.4,
-                        fill: true
-                    }]
-                }
-            });
-            </script>
-        <?php } ?>
     </div> 
 
 </body>
