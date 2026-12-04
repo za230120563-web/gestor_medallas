@@ -14,7 +14,7 @@ $usuario_id = (int)$_SESSION['usuario']['id'];
 if (isset($_GET['id'])) {
     $evidencia_id = (int)$_GET['id'];
 
-    // Verificar que la evidencia pertenezca al docente actual antes de borrarla
+    // Verificar que la evidencia pertenezca al docente logueado
     $q = $conn->query("SELECT archivo FROM evidencias WHERE id = $evidencia_id AND usuario_id = $usuario_id");
     if ($q && $row = $q->fetch_assoc()) {
         $ruta_archivo = "../assets/uploads/" . $row['archivo'];

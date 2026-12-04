@@ -1,10 +1,8 @@
 <?php
-
 session_start();
 
 include '../config/conexion.php';
 include '../includes/header.php';
-require_once '../ia_helper.php';
 
 $sql = "SELECT
 e.id,
@@ -20,7 +18,6 @@ WHERE e.estado IN ('Devuelto', 'Rechazado', 'Pendiente revisión docente')
 ORDER BY e.id DESC";
 
 $devueltas = $conn->query($sql);
-
 ?>
 
 <h1>🔁 Evidencias devueltas</h1>
@@ -32,39 +29,22 @@ $devueltas = $conn->query($sql);
     <th style="padding:15px;">Actividad</th>
     <th style="padding:15px;">Archivo</th>
     <th style="padding:15px;">Comentario RH</th>
-    <th style="padding:15px;">Motivo Técnico (IA)</th>
-    <th style="padding:15px;">Recomendación (IA)</th>
 </tr>
 
 <?php if($devueltas && $devueltas->num_rows > 0){ ?>
     <?php while($ev = $devueltas->fetch_assoc()){ ?>
-    <?php
-        $res_ia = consultar_ia('clasificar_devolucion', [
-            'comentario' => $ev['comentario'] ?? ''
-        ]);
-        $motivo_ia = $res_ia['categoria'] ?? 'Sin clasificar';
-        $recomendacion_ia = $res_ia['recomendacion'] ?? 'Revisa los datos y vuelve a subir tu constancia.';
-    ?>
     <tr>
         <td style="padding:15px;"><?php echo htmlspecialchars($ev['docente']); ?></td>
         <td style="padding:15px;"><?php echo htmlspecialchars($ev['actividad']); ?></td>
         <td style="padding:15px;">
-            <a class="btn" target="_blank" href="../assets/uploads/<?php echo $ev['archivo']; ?>">Ver archivo</a>
+            <a class="btn" target="_blank" href="../assets/uploads/<?php echo htmlspecialchars($ev['archivo']); ?>">Ver archivo</a>
         </td>
-        <td style="padding:15px;"><?php echo htmlspecialchars($ev['comentario']); ?></td>
-        <td style="padding:15px;">
-            <span style="background: #fff3cd; color: #856404; border: 1px solid #ffeeba; padding: 4px 10px; border-radius: 12px; font-size: 0.85em; font-weight: bold;">
-                🤖 <?php echo htmlspecialchars($motivo_ia); ?>
-            </span>
-        </td>
-        <td style="padding:15px; font-size: 0.9em; color: #1b396a;">
-            💡 <?php echo htmlspecialchars($recomendacion_ia); ?>
-        </td>
+        <td style="padding:15px;"><?php echo htmlspecialchars($ev['comentario'] ?? ''); ?></td>
     </tr>
     <?php } ?>
 <?php } else { ?>
     <tr>
-        <td colspan="6" style="padding:20px; text-align:center;">No hay evidencias devueltas registradas.</td>
+        <td colspan="4" style="padding:20px; text-align:center;">No hay evidencias devueltas registradas.</td>
     </tr>
 <?php } ?>
 

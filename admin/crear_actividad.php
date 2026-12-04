@@ -19,7 +19,7 @@ $medallas = $conn->query("SELECT * FROM medallas");
 
     <!-- Caja donde aparecerá la sugerencia de Aprendizaje Automático -->
     <div id="sugerencia-ia" style="display: none; margin: 12px 0; padding: 12px 15px; background: #eef2ff; border-left: 5px solid #1b396a; border-radius: 6px; color: #1b396a; font-weight: bold;">
-        🤖 Sugerencia IA (Aprendizaje Automático): <span id="texto-medalla"></span>
+        🤖 Sugerencia IA: <span id="texto-medalla"></span>
     </div>
 
     <select name="medalla_id" id="medalla_id" required>
@@ -51,7 +51,7 @@ function consultarSugerencia() {
     timer = setTimeout(() => {
         const textoTotal = (tituloInput.value + ' ' + descInput.value).trim();
         
-        // Si casi no hay texto real (menos de 4 letras), ocultar sugerencia
+        // Si casi no hay texto real, ocultar sugerencia
         if (textoTotal.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ]/g, '').length < 4) {
             cajaIA.style.display = 'none';
             return;

@@ -25,9 +25,9 @@ def limpiar_texto(texto):
     return " ".join(raices)
 
 
-# 1. REDES NEURONALES PARA TEXTO (Medallas y Devoluciones)
+# 1. REDES NEURONALES PARA TEXTO (Medallas)
 
-# 15 ejemplos base (5 Bronce, 5 Plata, 5 Oro)
+# 15 ejemplos base ( Bronce, Plata, Oro)
 frases_medallas = [
     "asistencia a platica informativa",
     "reunion general de academia",
@@ -75,7 +75,7 @@ def calcular_medalla(texto):
     v_let = vec_letras.transform([texto_limpio])
     clases = list(red_medalla.classes_)
 
-    # Probabilidad de la red neuronal + parecido contra los 15 ejemplos
+    # Probabilidad red neuronal parecido a los 15 ejemplos
     probs_red = red_medalla.predict_proba(v_pal)[0]
     sim_pal = cosine_similarity(v_pal, X_pal)[0]
     sim_let = cosine_similarity(v_let, X_let)[0]
@@ -104,35 +104,8 @@ def calcular_medalla(texto):
     }
 
 
-# Red neuronal para motivos de devolución
-frases_dev = [
-    "archivo borroso ilegible", "imagen oscura o cortada", "no se alcanza a leer nada",
-    "documento incompleto falta firma", "no tiene sello oficial", "constancia sin firma del jefe",
-    "no corresponde a la actividad", "comprobante de otro evento", "archivo equivocado de actividad",
-    "fecha fuera de periodo", "constancia vencida semestre pasado", "fecha incorrecta del documento"
-]
-etiquetas_dev = (
-    ["Archivo Ilegible"]*3 +
-    ["Constancia Incompleta"]*3 +
-    ["Actividad No Corresponde"]*3 +
-    ["Fecha Incorrecta"]*3
-)
-
-recomendaciones = {
-    "Archivo Ilegible": "Sube una imagen o PDF nítido y bien iluminado.",
-    "Constancia Incompleta": "Verifica que incluya nombre, firma y sello oficial.",
-    "Actividad No Corresponde": "Adjunta el comprobante exacto de esta actividad.",
-    "Fecha Incorrecta": "Asegúrate de que la fecha corresponda al semestre vigente."
-}
-
-modelo_dev = make_pipeline(
-    TfidfVectorizer(),
-    MLPClassifier(hidden_layer_sizes=(12, 6), activation="relu", max_iter=1000, random_state=42)
-).fit(frases_dev, etiquetas_dev)
-
-
-# 2. RED NEURONAL PARA DOCUMENTOS (Peso, brillo y contraste)
-# 0 = Formato Dudoso, 1 = Pre-aprobado IA
+# Red de documentos = peso , b4rillo contraste
+# 0 =Dudoso, 1 = Pre-aprobado 
 datos_docs = [
     [0.05, 0.12, 0.08], [0.08, 0.95, 0.05], [0.10, 0.18, 0.10], [0.06, 0.90, 0.07],
     [0.12, 0.22, 0.09], [0.07, 0.88, 0.06],
@@ -149,27 +122,24 @@ red_documentos = MLPClassifier(
 ).fit(datos_docs, clases_docs)
 
 
-# 3. VALIDACIÓN CRUZADA (3 pliegues)
+# Validacion cruzada
 cv = StratifiedKFold(n_splits=3, shuffle=True, random_state=42)
 
 acc_med = cross_val_score(make_pipeline(TfidfVectorizer(ngram_range=(1, 2)), MLPClassifier(hidden_layer_sizes=(16, 8), max_iter=1500, random_state=42)), frases_limpias, etiquetas_medallas, cv=cv)
-acc_dev = cross_val_score(make_pipeline(TfidfVectorizer(), MLPClassifier(hidden_layer_sizes=(12, 6), max_iter=1000, random_state=42)), frases_dev, etiquetas_dev, cv=cv)
 acc_doc = cross_val_score(MLPClassifier(hidden_layer_sizes=(8, 4), max_iter=1000, random_state=42), datos_docs, clases_docs, cv=cv)
 
 print("--- Validacion Cruzada ---")
-print(f"Medallas:     {round(float(acc_med.mean()) * 100, 2)}%")
-print(f"Devoluciones: {round(float(acc_dev.mean()) * 100, 2)}%")
-print(f"Documentos:   {round(float(acc_doc.mean()) * 100, 2)}%")
+print(f"Medallas:   {round(float(acc_med.mean()) * 100, 2)}%")
+print(f"Documentos: {round(float(acc_doc.mean()) * 100, 2)}%")
 
 
-# 4. RUTAS PARA PHP
+# RUTAS PARA PHP
 
 @app.route('/validacion_cruzada', methods=['GET'])
 def validacion_cruzada():
     return jsonify({
         "modelo": "MLPClassifier (Redes Neuronales)",
         "medallas": round(float(acc_med.mean()) * 100, 2),
-        "devoluciones": round(float(acc_dev.mean()) * 100, 2),
         "documentos": round(float(acc_doc.mean()) * 100, 2)
     })
 
@@ -213,24 +183,6 @@ def sugerir_actividad():
     datos = request.get_json(silent=True) or {}
     texto = f"{datos.get('titulo', '')} {datos.get('descripcion', '')}".strip()
     return jsonify(calcular_medalla(texto))
-
-@app.route('/clasificar_devolucion', methods=['POST'])
-def clasificar_devolucion():
-    datos = request.get_json(silent=True) or {}
-    comentario = datos.get('comentario', '').strip()
-
-    if not comentario:
-        return jsonify({"categoria": "Sin especificar", "recomendacion": "Revisa los requisitos y vuelve a subir."})
-
-    probs = modelo_dev.predict_proba([comentario])[0]
-    clase = int(probs.argmax())
-    cat = modelo_dev.classes_[clase]
-
-    return jsonify({
-        "categoria": cat,
-        "recomendacion": recomendaciones[cat],
-        "confianza_ia": round(float(probs[clase]) * 100, 2)
-    })
 
 @app.route('/generar_felicitacion', methods=['POST'])
 def generar_felicitacion():

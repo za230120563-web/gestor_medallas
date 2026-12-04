@@ -53,10 +53,11 @@ $semanas_meta = $eval_personal['semanas_proxima_medalla'] ?? 3;
     <?php } ?>
 </div>
 
-<!-- Tarjeta de Regresión Polinómica -->
+<!-- Tarjeta de Regresión Polinómica 
 <div style="background:#eef4ff; border-left:5px solid #1b396a; padding:15px 20px; border-radius:8px; margin-bottom:25px; color:#1b396a;">
     📈 <strong>Proyección IA (Regresión Polinómica):</strong> Con base en tus <strong><?php echo $total_aceptadas; ?> evidencias aceptadas</strong>, alcanzarás tu próxima medalla en aproximadamente <strong><?php echo $semanas_meta; ?> semana(s)</strong>.
 </div>
+-->
 
 <hr style="margin:30px 0;">
 

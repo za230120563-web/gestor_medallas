@@ -11,10 +11,8 @@ if (!isset($_GET['id']) || empty($_GET['id'])) {
 
 $id = intval($_GET['id']);
 
-// --------------------------------------------------
-// 1. Obtener información de la evidencia
-// --------------------------------------------------
 
+//  Obtener información de la evidencia
 $consulta = "SELECT 
                 e.id,
                 e.usuario_id,
@@ -39,10 +37,8 @@ $usuario_id = intval($datos['usuario_id']);
 $actividad_id = intval($datos['actividad_id']);
 $medalla_id = !empty($datos['medalla_id']) ? intval($datos['medalla_id']) : 0;
 
-// --------------------------------------------------
-// 2. Cambiar estado de la evidencia a Aprobado
-// --------------------------------------------------
 
+// Cambia estado de la evidencia a Aprobado
 $actualizar = "UPDATE evidencias
                SET estado = 'Aprobado'
                WHERE id = $id";
@@ -51,16 +47,12 @@ if (!$conn->query($actualizar)) {
     die("Error al aprobar la evidencia: " . $conn->error);
 }
 
-// --------------------------------------------------
-// 3. Verificar que la actividad tenga una medalla
-// --------------------------------------------------
 
+// Verificar que la actividad tenga una medalla
 if ($medalla_id > 0) {
 
-    // --------------------------------------------------
-    // 4. Verificar si el docente ya tiene esa medalla
-    // --------------------------------------------------
-
+    
+    //Verificar si el docente ya tiene esa medalla
     $verificar = "SELECT id
                   FROM medallas_obtenidas
                   WHERE usuario_id = $usuario_id
@@ -72,10 +64,8 @@ if ($medalla_id > 0) {
         die("Error al verificar la medalla: " . $conn->error);
     }
 
-    // --------------------------------------------------
-    // 5. Si no la tiene, otorgar la medalla
-    // --------------------------------------------------
-
+    
+    // Si no la tiene, otorgar la medalla
     if ($resultado_verificar->num_rows == 0) {
 
         $guardar = "INSERT INTO medallas_obtenidas
@@ -89,9 +79,8 @@ if ($medalla_id > 0) {
     }
 }
 
-// --------------------------------------------------
-// 6. Regresar a la página de revisión
-// --------------------------------------------------
+
+//  Regresar a la página de revisión
 
 header("Location: revisar_evidencias.php");
 exit();

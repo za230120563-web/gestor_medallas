@@ -5,27 +5,24 @@ session_start();
 include '../config/conexion.php';
 
 
-// ==========================================
-// 1. VERIFICAR SESIÓN
-// ==========================================
+
+// VERIFICAR SESIÓN
 
 if (!isset($_SESSION['usuario'])) {
     die('No tienes permiso para realizar esta acción.');
 }
 
 
-// ==========================================
-// 2. VERIFICAR QUE SEA RH
-// ==========================================
+
+//  VERIFICAR QUE SEA RH
 
 if ($_SESSION['usuario']['rol_id'] != 1) {
     die('No tienes permisos para eliminar actividades.');
 }
 
 
-// ==========================================
-// 3. VERIFICAR ID DE LA ACTIVIDAD
-// ==========================================
+
+// VERIFICAR ID DE LA ACTIVIDAD
 
 if (!isset($_POST['id'])) {
     die('No se especificó la actividad.');
@@ -34,9 +31,7 @@ if (!isset($_POST['id'])) {
 $id = intval($_POST['id']);
 
 
-// ==========================================
-// 4. BUSCAR LAS EVIDENCIAS DE LA ACTIVIDAD
-// ==========================================
+// BUSCAR LAS EVIDENCIAS DE LA ACTIVIDAD
 
 $sql = "SELECT id, archivo
         FROM evidencias
@@ -54,10 +49,8 @@ $stmt->execute();
 $resultado = $stmt->get_result();
 
 
-// ==========================================
-// 5. CREAR CARPETA DE RESPALDO
-// ==========================================
 
+// CREAR CARPETA DE RESPALDO
 $carpeta_destino = dirname(__DIR__) . "/evidencias_eliminadas/actividad_" . $id;
 
 
@@ -70,10 +63,7 @@ if (!is_dir($carpeta_destino)) {
 
 }
 
-
-// ==========================================
 // 6. MOVER LOS ARCHIVOS
-// ==========================================
 
 while ($evidencia = $resultado->fetch_assoc()) {
 
@@ -100,10 +90,7 @@ while ($evidencia = $resultado->fetch_assoc()) {
 
 }
 
-
-// ==========================================
-// 7. ELIMINAR LAS EVIDENCIAS DE LA BASE DE DATOS
-// ==========================================
+// ELIMINAR LAS EVIDENCIAS DE LA BASE DE DATOS
 
 $sql_delete_evidencias =
     "DELETE FROM evidencias WHERE actividad_id = ?";
@@ -120,11 +107,7 @@ if (!$stmt_delete->execute()) {
     die('No se pudieron eliminar las evidencias: ' . $stmt_delete->error);
 }
 
-
-// ==========================================
-// 8. ELIMINAR LA ACTIVIDAD
-// ==========================================
-
+// ELIMINAR LA ACTIVIDAD
 $sql_delete_actividad =
     "DELETE FROM actividades WHERE id = ?";
 
